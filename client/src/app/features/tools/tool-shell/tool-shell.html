@@ -40,6 +40,13 @@
   </section>
 
   <!-- ── Info section ────────────────────────────────────────── -->
+  @if (contentError()) {
+    <section class="tool-info-section">
+      <div class="container">
+        <p class="tool-content-error">Tool information is temporarily unavailable.</p>
+      </div>
+    </section>
+  }
   @if (contentBlocks().length > 0) {
     <section class="tool-info-section">
       <div class="container">

@@ -27,8 +27,9 @@ export class LocaleService {
   readonly selectedCountry = this._selectedCountry.asReadonly();
   readonly selectedLanguage = this._selectedLanguage.asReadonly();
 
+  private readonly _currentLocale = signal<Locale | null>(null);
   /** The full Locale object for the currently selected country. */
-  readonly currentLocale = signal<Locale | null>(null);
+  readonly currentLocale = this._currentLocale.asReadonly();
 
   /** Active currency symbol — read this anywhere currency is displayed. */
   readonly currencySymbol = signal<string>('₹');
@@ -52,7 +53,7 @@ export class LocaleService {
     this._selectedCountry.set(code);
     const locale = this._locales().find((l) => l.countryCode === code);
     if (locale) {
-      this.currentLocale.set(locale);
+      this._currentLocale.set(locale);
       this.currencySymbol.set(locale.currencySymbol);
       this.currencyCode.set(locale.currencyCode);
       if (!locale.languages.includes(this._selectedLanguage())) {
@@ -82,7 +83,7 @@ export class LocaleService {
     const code = this._selectedCountry();
     const locale = this._locales().find((l) => l.countryCode === code);
     if (locale) {
-      this.currentLocale.set(locale);
+      this._currentLocale.set(locale);
       this.currencySymbol.set(locale.currencySymbol);
       this.currencyCode.set(locale.currencyCode);
       if (!locale.languages.includes(this._selectedLanguage())) {

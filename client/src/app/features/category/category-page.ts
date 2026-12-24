@@ -42,7 +42,7 @@ export class CategoryPage implements OnInit, OnDestroy {
   private readonly _categorySlug = signal<string>('');
   readonly loaded = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
-  readonly sortBy = signal<'name' | 'relevance'>('name');
+  readonly sortBy = signal<'name' | 'default'>('name');
 
   readonly category = computed<Category | undefined>(() =>
     this.registry.getCategory(this._categorySlug()),
@@ -131,7 +131,7 @@ export class CategoryPage implements OnInit, OnDestroy {
     this.searchQuery.set(value);
   }
 
-  onSortChange(value: 'name' | 'relevance'): void {
+  onSortChange(value: 'name' | 'default'): void {
     this.sortBy.set(value);
   }
 

@@ -1,8 +1,10 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { ToolRegistryService } from '../../../core/config/tool-registry.service';
+import { SeoService } from '../../../core/seo/seo.service';
 import { AdBanner } from '../../../shared/ad-components/ad-banner';
 import { AdRectangle } from '../../../shared/ad-components/ad-rectangle';
 import { AdInArticle } from '../../../shared/ad-components/ad-in-article';
@@ -53,14 +55,19 @@ interface ContentBlock {
   templateUrl: './tool-shell.html',
   styleUrl: './tool-shell.scss',
 })
-export class ToolShell implements OnInit {
+export class ToolShell implements OnInit, OnDestroy {
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
   private readonly router: Router = inject(Router);
   private readonly registry: ToolRegistryService = inject(ToolRegistryService);
+  private readonly seo: SeoService = inject(SeoService);
   private readonly http: HttpClient = inject(HttpClient);
   private readonly _categorySlug = signal<string>('');
   private readonly _toolSlug = signal<string>('');
   readonly loaded = signal<boolean>(false);
+  readonly contentError = signal<boolean>(false);
+
+  private contentSub?: Subscription;
+  private activeContentKey: string | null = null;
 
   readonly tool = computed<Tool | undefined>(() =>
     this.registry.tools().find(
@@ -106,21 +113,84 @@ export class ToolShell implements OnInit {
     this.route.paramMap.subscribe((params) => {
       this._categorySlug.set(params.get('categorySlug') ?? '');
       this._toolSlug.set(params.get('toolSlug') ?? '');
-      this.loadContent();
+      this.updatePage();
     });
     this.registry.load().subscribe(() => {
       this.loaded.set(true);
-      this.loadContent();
+      this.updatePage();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.contentSub?.unsubscribe();
+    this.seo.setPage({
+      title: 'Maaruri Tools — Free Online Utility Tools',
+      url: typeof window !== 'undefined' ? window.location.href : '/',
+    });
+  }
+
+  private updatePage(): void {
+    this.updateSeo();
+    this.loadContent();
+  }
+
+  private updateSeo(): void {
+    const tool = this.tool();
+    const category = this.category();
+    if (!tool || !category) return;
+
+    const url = typeof window !== 'undefined'
+      ? window.location.href
+      : `/${category.slug}/${tool.slug}`;
+    const description = tool.shortDescription;
+
+    this.seo.setPage({
+      title: `${tool.name} — Free Online Tool`,
+      description,
+      url,
+      keywords: [tool.name, category.name, ...tool.searchKeywords, 'free online tool'].join(', '),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: tool.name,
+        description,
+        url,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
     });
   }
 
   private loadContent(): void {
     const tool = this.tool();
-    if (!tool) return;
+    if (!tool) {
+      this.contentSub?.unsubscribe();
+      this.contentSub = undefined;
+      this.activeContentKey = null;
+      this.meta.set(null);
+      this.contentError.set(false);
+      return;
+    }
+
+    const key = `${tool.categorySlug}/${tool.slug}:${tool.contentFile}`;
+    if (this.activeContentKey === key) return;
+
+    this.contentSub?.unsubscribe();
+    this.activeContentKey = key;
+    this.meta.set(null);
+    this.contentError.set(false);
+
     const path = tool.contentFile.replace(/^assets\//, '/assets/');
-    this.http.get<ToolMeta>(path).subscribe({
+    this.contentSub = this.http.get<ToolMeta>(path).subscribe({
       next: (data) => this.meta.set(data),
-      error: (err) => console.error('Failed to load tool content:', err),
+      error: (err) => {
+        console.error('Failed to load tool content:', err);
+        this.contentError.set(true);
+        if (this.activeContentKey === key) {
+          this.activeContentKey = null;
+        }
+      },
     });
   }
 

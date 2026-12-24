@@ -1,26 +1,20 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { LoadingService } from '../loading/loading.service';
 
-export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
-  const loadingService = inject(LoadingService);
-
-  return next(req).pipe(
+/**
+ * Logs HTTP failures and rethrows them so the calling service/component
+ * can decide how to handle missing data or navigation. The loadingInterceptor
+ * owns the loading counter via finalize(), so this interceptor must not stop it.
+ */
+export const httpErrorInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      loadingService.stop();
-
-      if (error.status === 404) {
-        router.navigate(['/404']);
-      } else if (error.status === 0) {
-        console.error('Network error:', error.message);
+      if (error.status === 0) {
+        console.error('Network error:', error.message, req.url);
       } else {
-        console.error(`HTTP ${error.status}:`, error.message);
+        console.error(`HTTP ${error.status}:`, error.message, req.url);
       }
 
       return throwError(() => error);
     }),
   );
-};
