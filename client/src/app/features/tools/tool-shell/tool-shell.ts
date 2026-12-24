@@ -1,44 +1,15 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, Type } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { ToolRegistryService } from '../../../core/config/tool-registry.service';
+import { RecentToolsService } from '../../../core/config/recent-tools.service';
 import { SeoService } from '../../../core/seo/seo.service';
 import { AdBanner } from '../../../shared/ad-components/ad-banner';
-import { AdRectangle } from '../../../shared/ad-components/ad-rectangle';
-import { AdInArticle } from '../../../shared/ad-components/ad-in-article';
-import { AdAuto } from '../../../shared/ad-components/ad-auto';
 import { Tool, ToolMeta, FaqItem, ToolExample } from '../../../shared/models';
-import { DigitalClock } from '../time-date-tools/digital-clock';
-import { AnalogClock } from '../time-date-tools/analog-clock';
-import { AgeCalculator } from '../time-date-tools/age-calculator';
-import { BmiCalculator } from '../health-fitness/bmi-calculator';
-import { WaterIntakeCalculator } from '../health-fitness/water-intake-calculator';
-import { AutoLoanCalculator } from '../finance-money-tools/auto-loan-calculator';
-import { AutoMouseMover } from '../work-productivity/auto-mouse-mover';
-import { HeightConversion } from '../converters-calculators/height-conversion';
-import { WordCounter } from '../everyday-practical-tools/word-counter';
-
-const ICONS: Record<string, string> = {
-  'clock': '🕐',
-  'heart-pulse': '❤️',
-  'wallet': '💰',
-  'briefcase': '💼',
-  'calculator': '🧮',
-  'house': '🏠',
-  'palette': '🎨',
-  'code': '💻',
-  'plane': '✈️',
-  'file-text': '📄',
-  'users': '👥',
-  'calendar-days': '📅',
-  'droplet': '💧',
-  'car': '🚗',
-  'mouse-pointer': '🖱️',
-  'ruler': '📏',
-  'type': '🔤',
-};
+import { getIcon } from '../../../shared/icons/icon-map';
+import { loadToolComponent } from '../tool-component-registry';
 
 interface ContentBlock {
   type: 'howItWorks' | 'howToUse' | 'faq' | 'formula' | 'examples';
@@ -48,26 +19,25 @@ interface ContentBlock {
 
 @Component({
   selector: 'app-tool-shell',
-  imports: [CommonModule, RouterLink, AdBanner, AdRectangle, AdInArticle, AdAuto,
-    DigitalClock, AnalogClock, AgeCalculator, BmiCalculator,
-    WaterIntakeCalculator, AutoLoanCalculator, AutoMouseMover,
-    HeightConversion, WordCounter],
+  imports: [CommonModule, RouterLink, AdBanner],
   templateUrl: './tool-shell.html',
   styleUrl: './tool-shell.scss',
 })
 export class ToolShell implements OnInit, OnDestroy {
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
-  private readonly router: Router = inject(Router);
   private readonly registry: ToolRegistryService = inject(ToolRegistryService);
+  private readonly recentTools: RecentToolsService = inject(RecentToolsService);
   private readonly seo: SeoService = inject(SeoService);
   private readonly http: HttpClient = inject(HttpClient);
   private readonly _categorySlug = signal<string>('');
   private readonly _toolSlug = signal<string>('');
   readonly loaded = signal<boolean>(false);
   readonly contentError = signal<boolean>(false);
+  readonly toolComponent = signal<Type<unknown> | null>(null);
 
   private contentSub?: Subscription;
   private activeContentKey: string | null = null;
+  private componentKey: string | null = null;
 
   readonly tool = computed<Tool | undefined>(() =>
     this.registry.tools().find(
@@ -106,7 +76,6 @@ export class ToolShell implements OnInit, OnDestroy {
     return blocks;
   });
 
-  readonly toolSlug = this._toolSlug.asReadonly();
   readonly isFullWidth = computed(() => this.tool()?.isFullWidth ?? false);
 
   ngOnInit(): void {
@@ -123,15 +92,13 @@ export class ToolShell implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.contentSub?.unsubscribe();
-    this.seo.setPage({
-      title: 'Maaruri Tools — Free Online Utility Tools',
-      url: typeof window !== 'undefined' ? window.location.href : '/',
-    });
+    this.seo.reset();
   }
 
   private updatePage(): void {
     this.updateSeo();
     this.loadContent();
+    this.loadToolComponent();
   }
 
   private updateSeo(): void {
@@ -159,6 +126,30 @@ export class ToolShell implements OnInit, OnDestroy {
         operatingSystem: 'Any',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
+    });
+  }
+
+  private loadToolComponent(): void {
+    const tool = this.tool();
+    if (!tool) {
+      this.componentKey = null;
+      this.toolComponent.set(null);
+      return;
+    }
+    if (this.componentKey === tool.slug) return;
+
+    this.componentKey = tool.slug;
+    this.toolComponent.set(null);
+    this.recentTools.record(tool);
+
+    loadToolComponent(tool.slug).then((component) => {
+      if (this.componentKey === tool.slug) {
+        this.toolComponent.set(component);
+      }
+    }).catch(() => {
+      if (this.componentKey === tool.slug) {
+        this.componentKey = null;
+      }
     });
   }
 
@@ -195,7 +186,7 @@ export class ToolShell implements OnInit, OnDestroy {
   }
 
   getIcon(name: string): string {
-    return ICONS[name] ?? '🔧';
+    return getIcon(name);
   }
 
   getBlockData(block: ContentBlock): unknown {

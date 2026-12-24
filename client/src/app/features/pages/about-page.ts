@@ -71,7 +71,7 @@ import { AdBanner } from '../../shared/ad-components/ad-banner';
         </div>
       </div>
     </section>
-    <app-ad-banner slot="0000000000" />
+    <app-ad-banner />
   `,
   styles: [`
     .mt-about {
@@ -178,9 +178,6 @@ export class AboutPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.seo.setPage({
-      title: 'Maaruri Tools — Free Online Utility Tools',
-      url: typeof window !== 'undefined' ? window.location.href : '/',
-    });
+    this.seo.reset();
   }
 }

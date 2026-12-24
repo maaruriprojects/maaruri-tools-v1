@@ -172,6 +172,15 @@
   flex-shrink: 0;
 }
 
+.mt-tools-dropdown__recent-label {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
 .mt-tools-dropdown__recent {
   display: flex;
   align-items: center;

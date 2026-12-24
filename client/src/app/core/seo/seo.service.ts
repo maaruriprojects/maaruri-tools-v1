@@ -1,17 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { AppConfigService } from '../config/app-config.service';
 
 /**
  * Sets per-page SEO metadata: title, description, canonical URL,
  * Open Graph tags, and JSON-LD structured data. Called by each
- * routed page on init to keep search and social previews accurate.
+ * routed page on init; defaults come from AppConfigService.
  */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly meta = inject(Meta);
   private readonly titleService = inject(Title);
-
-  private readonly defaultDescription = 'Free online utility tools — calculators, converters, timers and more. Fast, private, and works in your browser.';
+  private readonly config = inject(AppConfigService);
 
   setTitle(title: string): void {
     this.titleService.setTitle(title);
@@ -40,7 +40,7 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: opts.description });
     this.meta.updateTag({ property: 'og:url', content: opts.url });
     this.meta.updateTag({ property: 'og:type', content: opts.type ?? 'website' });
-    this.meta.updateTag({ property: 'og:site_name', content: 'Maaruri Tools' });
+    this.meta.updateTag({ property: 'og:site_name', content: this.config.siteName });
   }
 
   setTwitterCardTags(opts: { title: string; description: string; url: string }): void {
@@ -71,19 +71,28 @@ export class SeoService {
    * Convenience method to set all common page metadata in one call.
    */
   setPage(opts: { title: string; description?: string; url: string; keywords?: string; jsonLd?: Record<string, unknown> }): void {
-    const fullTitle = opts.title.includes('Maaruri Tools') ? opts.title : `${opts.title} | Maaruri Tools`;
-    const description = opts.description ?? this.defaultDescription;
+    const siteName = this.config.siteName;
+    const fullTitle = opts.title.includes(siteName) ? opts.title : `${opts.title} | ${siteName}`;
+    const description = opts.description ?? this.config.defaultSeoDescription;
 
     this.setTitle(fullTitle);
     this.setDescription(description);
     this.setCanonicalUrl(opts.url);
-    if (opts.keywords) {
-      this.setKeywords(opts.keywords);
-    }
+    this.setKeywords(opts.keywords ?? this.config.defaultSeoKeywords);
     this.setOpenGraphTags({ title: fullTitle, description, url: opts.url });
     this.setTwitterCardTags({ title: fullTitle, description, url: opts.url });
     if (opts.jsonLd) {
       this.setJsonLd(opts.jsonLd);
     }
+  }
+
+  /** Restores site-wide default metadata when leaving a routed page. */
+  reset(): void {
+    this.setPage({
+      title: this.config.defaultSeoTitle,
+      description: this.config.defaultSeoDescription,
+      keywords: this.config.defaultSeoKeywords,
+      url: this.config.absoluteUrl(this.config.baseUrl),
+    });
   }
 }

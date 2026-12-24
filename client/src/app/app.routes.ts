@@ -1,52 +1,57 @@
 import { Routes } from '@angular/router';
-import { Home } from './features/home/home';
-import { CategoryPage } from './features/category/category-page';
-import { ToolShell } from './features/tools/tool-shell/tool-shell';
-import { AboutPage } from './features/pages/about-page';
-import { ContactPage } from './features/pages/contact-page';
-import { OpportunitiesPage } from './features/pages/opportunities-page';
-import { NotFoundPage } from './features/pages/not-found-page';
+import { STATIC_PAGE_SLUGS } from './core/config/static-pages.service';
 
+/**
+ * All routed features are lazy-loaded via loadComponent so the initial
+ * bundle contains only the app shell and shared layout/config services.
+ * Static legal routes must be declared before the :categorySlug wildcard.
+ */
 export const routes: Routes = [
   {
     path: '',
-    component: Home,
     title: 'Maaruri Tools — Free Online Utility Tools',
+    loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
   {
     path: 'recent',
-    component: Home,
     title: 'Recent Tools — Maaruri Tools',
+    loadComponent: () => import('./features/pages/recent-tools-page').then((m) => m.RecentToolsPage),
   },
   {
     path: 'about',
-    component: AboutPage,
     title: 'About Us — Maaruri Tools',
+    loadComponent: () => import('./features/pages/about-page').then((m) => m.AboutPage),
   },
   {
     path: 'contact',
-    component: ContactPage,
     title: 'Contact Us — Maaruri Tools',
+    loadComponent: () => import('./features/pages/contact-page').then((m) => m.ContactPage),
   },
   {
     path: 'opportunities',
-    component: OpportunitiesPage,
     title: 'Opportunities — Maaruri Tools',
+    loadComponent: () => import('./features/pages/opportunities-page').then((m) => m.OpportunitiesPage),
   },
+  ...STATIC_PAGE_SLUGS.map((slug) => ({
+    path: slug,
+    title: `${slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} — Maaruri Tools`,
+    data: { pageSlug: slug },
+    loadComponent: () => import('./features/pages/static-page').then((m) => m.StaticPage),
+  })),
   {
     path: '404',
-    component: NotFoundPage,
     title: 'Page Not Found — Maaruri Tools',
+    loadComponent: () => import('./features/pages/not-found-page').then((m) => m.NotFoundPage),
   },
   {
     path: ':categorySlug/:toolSlug',
-    component: ToolShell,
     title: 'Tool — Maaruri Tools',
+    loadComponent: () => import('./features/tools/tool-shell/tool-shell').then((m) => m.ToolShell),
   },
   {
     path: ':categorySlug',
-    component: CategoryPage,
     title: 'Category — Maaruri Tools',
+    loadComponent: () => import('./features/category/category-page').then((m) => m.CategoryPage),
   },
   { path: '**', redirectTo: '404' },
 ];

@@ -98,9 +98,6 @@ export class NotFoundPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.seo.setPage({
-      title: 'Maaruri Tools — Free Online Utility Tools',
-      url: typeof window !== 'undefined' ? window.location.href : '/',
-    });
+    this.seo.reset();
   }
 }

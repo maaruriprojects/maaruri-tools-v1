@@ -2,20 +2,7 @@ import { Component, inject, signal, computed, HostListener, OnInit } from '@angu
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ToolRegistryService } from '../../core/config/tool-registry.service';
-
-const ICONS: Record<string, string> = {
-  'clock': '🕐',
-  'heart-pulse': '❤️',
-  'wallet': '💰',
-  'briefcase': '💼',
-  'calculator': '🧮',
-  'house': '🏠',
-  'palette': '🎨',
-  'code': '💻',
-  'plane': '✈️',
-  'file-text': '📄',
-  'users': '👥',
-};
+import { getIcon as getCategoryIcon } from '../../shared/icons/icon-map';
 
 @Component({
   selector: 'app-sidebar',
@@ -71,7 +58,7 @@ export class Sidebar implements OnInit {
   }
 
   getIcon(iconName: string): string {
-    return ICONS[iconName] ?? '🔧';
+    return getCategoryIcon(iconName);
   }
 
   hasTools(slug: string): boolean {

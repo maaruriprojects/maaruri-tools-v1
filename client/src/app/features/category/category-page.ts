@@ -7,26 +7,7 @@ import { SeoService } from '../../core/seo/seo.service';
 import { AdBanner } from '../../shared/ad-components/ad-banner';
 import { AdAuto } from '../../shared/ad-components/ad-auto';
 import { Category, Tool } from '../../shared/models';
-
-const ICONS: Record<string, string> = {
-  'clock': '🕐',
-  'heart-pulse': '❤️',
-  'wallet': '💰',
-  'briefcase': '💼',
-  'calculator': '🧮',
-  'house': '🏠',
-  'palette': '🎨',
-  'code': '💻',
-  'plane': '✈️',
-  'file-text': '📄',
-  'users': '👥',
-  'calendar-days': '📅',
-  'droplet': '💧',
-  'car': '🚗',
-  'mouse-pointer': '🖱️',
-  'ruler': '📏',
-  'type': '🔤',
-};
+import { getIcon as getCategoryIcon } from '../../shared/icons/icon-map';
 
 @Component({
   selector: 'app-category-page',
@@ -87,10 +68,7 @@ export class CategoryPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.seo.setPage({
-      title: 'Maaruri Tools — Free Online Utility Tools',
-      url: typeof window !== 'undefined' ? window.location.href : '/',
-    });
+    this.seo.reset();
   }
 
   private updateSeo(): void {
@@ -140,6 +118,6 @@ export class CategoryPage implements OnInit, OnDestroy {
   }
 
   getIcon(name: string): string {
-    return ICONS[name] ?? '🔧';
+    return getCategoryIcon(name);
   }
 }

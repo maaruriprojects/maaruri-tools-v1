@@ -1,0 +1,26 @@
+{
+  "title": "Privacy Policy",
+  "description": "How Maaruri Tools handles your data, local storage, and third-party advertisements.",
+  "sections": [
+    {
+      "heading": "Draft notice",
+      "body": "This is draft policy content for review. Have qualified legal counsel review and approve it before publishing."
+    },
+    {
+      "heading": "How tools work",
+      "body": "Maaruri Tools runs directly in your browser. Tool inputs and calculations are processed locally on your device and are not transmitted to a Maaruri Tools server for storage."
+    },
+    {
+      "heading": "Information stored on your device",
+      "body": "Your browser's local storage is used to remember recently opened tools and your country/language preferences. You can clear this information at any time using the Clear history button on the Recent Tools page or your browser's site data settings."
+    },
+    {
+      "heading": "Third-party advertising",
+      "body": "Pages may display advertisements served by Google AdSense and its partners. Third-party ad vendors may use cookies or similar technologies to serve ads based on your interests. You can manage ad personalization through Google's Ads Settings or your browser controls."
+    },
+    {
+      "heading": "Contact",
+      "body": "Questions about this policy can be sent through the Contact Us page."
+    }
+  ]
+}

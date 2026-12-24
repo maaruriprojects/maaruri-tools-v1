@@ -5,32 +5,12 @@ import { AppConfigService } from '../../core/config/app-config.service';
 import { ToolRegistryService } from '../../core/config/tool-registry.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { AdBanner } from '../../shared/ad-components/ad-banner';
-import { AdAuto } from '../../shared/ad-components/ad-auto';
 import { Category, Tool } from '../../shared/models';
-
-const ICONS: Record<string, string> = {
-  'clock': '🕐',
-  'heart-pulse': '❤️',
-  'wallet': '💰',
-  'briefcase': '💼',
-  'calculator': '🧮',
-  'house': '🏠',
-  'palette': '🎨',
-  'code': '💻',
-  'plane': '✈️',
-  'file-text': '📄',
-  'users': '👥',
-  'calendar-days': '📅',
-  'droplet': '💧',
-  'car': '🚗',
-  'mouse-pointer': '🖱️',
-  'ruler': '📏',
-  'type': '🔤',
-};
+import { getIcon } from '../../shared/icons/icon-map';
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, RouterLink, AdBanner, AdAuto],
+  imports: [CommonModule, RouterLink, AdBanner],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -98,14 +78,11 @@ export class Home implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.seo.setPage({
-      title: 'Maaruri Tools — Free Online Utility Tools',
-      url: typeof window !== 'undefined' ? window.location.href : '/',
-    });
+    this.seo.reset();
   }
 
   getIcon(name: string): string {
-    return ICONS[name] ?? '🔧';
+    return getIcon(name);
   }
 
   getToolCount(slug: string): number {

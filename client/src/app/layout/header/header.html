@@ -32,51 +32,24 @@
         @if (toolsDropdownOpen()) {
           <div class="mt-tools-dropdown">
             <div class="mt-tools-dropdown__grid">
-              <a class="mt-tools-dropdown__item" routerLink="/time-date-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">🕐</span>
-                <span class="mt-tools-dropdown__label">Time & Date Tools</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/health-fitness" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">❤️</span>
-                <span class="mt-tools-dropdown__label">Health & Fitness</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/finance-money-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">💰</span>
-                <span class="mt-tools-dropdown__label">Finance & Money</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/work-productivity" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">💼</span>
-                <span class="mt-tools-dropdown__label">Work & Productivity</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/converters-calculators" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">🧮</span>
-                <span class="mt-tools-dropdown__label">Converters & Calculators</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/everyday-practical-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">🏠</span>
-                <span class="mt-tools-dropdown__label">Everyday & Practical</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/creative-design-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">🎨</span>
-                <span class="mt-tools-dropdown__label">Creative & Design</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/development-web-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">💻</span>
-                <span class="mt-tools-dropdown__label">Development & Web</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/travel-transportation" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">✈️</span>
-                <span class="mt-tools-dropdown__label">Travel & Transportation</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/document-language-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">📄</span>
-                <span class="mt-tools-dropdown__label">Document & Language</span>
-              </a>
-              <a class="mt-tools-dropdown__item" routerLink="/personal-social-tools" (click)="closeToolsDropdown()">
-                <span class="mt-tools-dropdown__icon">👥</span>
-                <span class="mt-tools-dropdown__label">Personal & Social</span>
-              </a>
+              @for (category of categories(); track category.slug) {
+                <a class="mt-tools-dropdown__item" [routerLink]="'/' + category.slug" (click)="closeToolsDropdown()">
+                  <span class="mt-tools-dropdown__icon">{{ categoryIcon(category.icon) }}</span>
+                  <span class="mt-tools-dropdown__label">{{ category.name }}</span>
+                </a>
+              }
             </div>
+            @if (recentTools().length > 0) {
+              <div class="mt-tools-dropdown__recent-label">Recently Used</div>
+              <div class="mt-tools-dropdown__grid">
+                @for (tool of recentTools(); track tool.slug) {
+                  <a class="mt-tools-dropdown__item" [routerLink]="'/' + tool.categorySlug + '/' + tool.slug" (click)="closeToolsDropdown()">
+                    <span class="mt-tools-dropdown__icon">{{ categoryIcon(tool.icon) }}</span>
+                    <span class="mt-tools-dropdown__label">{{ tool.name }}</span>
+                  </a>
+                }
+              </div>
+            }
             <a class="mt-tools-dropdown__recent" routerLink="/recent" (click)="closeToolsDropdown()">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M7 1V7L11 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -278,17 +251,12 @@
         </a>
         <div class="mt-mobile-menu__section">
           <span class="mt-mobile-menu__section-title">Tools</span>
-          <a class="mt-mobile-menu__sublink" routerLink="/time-date-tools" (click)="closeMobileMenu()">Time & Date</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/health-fitness" (click)="closeMobileMenu()">Health & Fitness</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/finance-money-tools" (click)="closeMobileMenu()">Finance & Money</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/work-productivity" (click)="closeMobileMenu()">Work & Productivity</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/converters-calculators" (click)="closeMobileMenu()">Converters & Calculators</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/everyday-practical-tools" (click)="closeMobileMenu()">Everyday & Practical</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/creative-design-tools" (click)="closeMobileMenu()">Creative & Design</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/development-web-tools" (click)="closeMobileMenu()">Development & Web</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/travel-transportation" (click)="closeMobileMenu()">Travel & Transportation</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/document-language-tools" (click)="closeMobileMenu()">Document & Language</a>
-          <a class="mt-mobile-menu__sublink" routerLink="/personal-social-tools" (click)="closeMobileMenu()">Personal & Social</a>
+          @for (category of categories(); track category.slug) {
+            <a class="mt-mobile-menu__sublink" [routerLink]="'/' + category.slug" (click)="closeMobileMenu()">
+              {{ category.name }}
+            </a>
+          }
+          <a class="mt-mobile-menu__sublink" routerLink="/recent" (click)="closeMobileMenu()">Recent Tools</a>
         </div>
         <a class="mt-mobile-menu__link" routerLink="/about" (click)="closeMobileMenu()">
           <svg class="mt-mobile-menu__icon" width="16" height="16" viewBox="0 0 14 14" fill="none">

@@ -1,0 +1,22 @@
+{
+  "title": "Cookie Policy",
+  "description": "Information about cookies and local storage used by Maaruri Tools.",
+  "sections": [
+    {
+      "heading": "Draft notice",
+      "body": "This is draft policy content for review. Have qualified legal counsel review and approve it before publishing."
+    },
+    {
+      "heading": "Local storage",
+      "body": "Maaruri Tools uses browser local storage to remember your recently visited tools and selected country/language. This data stays on your device and is not shared with a Maaruri Tools server."
+    },
+    {
+      "heading": "Advertising cookies",
+      "body": "Third-party advertising partners, including Google AdSense, may set cookies to serve and measure ads. You can control cookie behavior through your browser settings and Google's Ads Settings."
+    },
+    {
+      "heading": "Managing preferences",
+      "body": "You can clear site data at any time in your browser settings. Clearing local storage removes your recent tools list and locale preferences; it does not affect cookies already set by third-party domains."
+    }
+  ]
+}

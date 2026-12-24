@@ -16,6 +16,9 @@ export const prerenderRoutes: PrerenderRoute[] = [
   { path: 'about', status: 200, headers: { 'Cache-Control': 'public, max-age=3600' } },
   { path: 'contact', status: 200, headers: { 'Cache-Control': 'public, max-age=3600' } },
   { path: 'opportunities', status: 200, headers: { 'Cache-Control': 'public, max-age=3600' } },
+  { path: 'privacy-policy', status: 200, headers: { 'Cache-Control': 'public, max-age=3600' } },
+  { path: 'terms-of-service', status: 200, headers: { 'Cache-Control': 'public, max-age=3600' } },
+  { path: 'cookie-policy', status: 200, headers: { 'Cache-Control': 'public, max-age=3600' } },
   { path: '404', status: 404, headers: { 'Cache-Control': 'no-cache' } },
 ];
 

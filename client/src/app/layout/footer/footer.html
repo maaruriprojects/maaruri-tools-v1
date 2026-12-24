@@ -35,21 +35,29 @@
       <div class="mt-footer__col col-lg-3">
         <h4 class="mt-footer__heading">Categories</h4>
         <ul class="mt-footer__list">
-          <li><a routerLink="/time-date-tools" class="mt-footer__link">Time &amp; Date Tools</a></li>
-          <li><a routerLink="/health-fitness" class="mt-footer__link">Health &amp; Fitness</a></li>
-          <li><a routerLink="/finance-money-tools" class="mt-footer__link">Finance &amp; Money</a></li>
-          <li><a routerLink="/converters-calculators" class="mt-footer__link">Converters &amp; Calculators</a></li>
+          @for (category of categories(); track category.slug) {
+            <li><a [routerLink]="'/' + category.slug" class="mt-footer__link">{{ category.name }}</a></li>
+          }
         </ul>
       </div>
 
       <!-- Popular Tools -->
-      <div class="mt-footer__col col-lg-3">
+      <div class="mt-footer__col col-lg-2">
         <h4 class="mt-footer__heading">Popular Tools</h4>
         <ul class="mt-footer__list">
-          <li><a routerLink="/time-date-tools/digital-clock" class="mt-footer__link">Digital Clock</a></li>
-          <li><a routerLink="/health-fitness/bmi-calculator" class="mt-footer__link">BMI Calculator</a></li>
-          <li><a routerLink="/converters-calculators/height-conversion" class="mt-footer__link">Height Conversion</a></li>
-          <li><a routerLink="/everyday-practical-tools/word-counter" class="mt-footer__link">Word Counter</a></li>
+          @for (tool of popularTools(); track tool.slug) {
+            <li><a [routerLink]="'/' + tool.categorySlug + '/' + tool.slug" class="mt-footer__link">{{ tool.name }}</a></li>
+          }
+        </ul>
+      </div>
+
+      <!-- Legal -->
+      <div class="mt-footer__col col-lg-2">
+        <h4 class="mt-footer__heading">Legal</h4>
+        <ul class="mt-footer__list">
+          <li><a routerLink="/privacy-policy" class="mt-footer__link">Privacy Policy</a></li>
+          <li><a routerLink="/terms-of-service" class="mt-footer__link">Terms of Service</a></li>
+          <li><a routerLink="/cookie-policy" class="mt-footer__link">Cookie Policy</a></li>
         </ul>
       </div>
     </div>

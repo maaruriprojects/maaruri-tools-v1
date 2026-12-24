@@ -5,7 +5,10 @@ import { Router, RouterLink } from '@angular/router';
 import { SearchService } from '../../core/config/search.service';
 import { LocaleService } from '../../core/config/locale.service';
 import { AppConfigService } from '../../core/config/app-config.service';
-import { Category, Tool } from '../../shared/models';
+import { ToolRegistryService } from '../../core/config/tool-registry.service';
+import { RecentToolsService } from '../../core/config/recent-tools.service';
+import { Tool } from '../../shared/models';
+import { getIcon } from '../../shared/icons/icon-map';
 
 interface NavItem {
   label: string;
@@ -23,6 +26,8 @@ export class Header implements OnInit {
   private readonly searchService = inject(SearchService);
   private readonly localeService = inject(LocaleService);
   private readonly config = inject(AppConfigService);
+  private readonly registry = inject(ToolRegistryService);
+  private readonly recentToolsService = inject(RecentToolsService);
   private readonly router = inject(Router);
 
   readonly siteName = this.config.siteName;
@@ -40,8 +45,9 @@ export class Header implements OnInit {
     { label: 'Opportunities', link: '/opportunities', icon: 'briefcase' },
   ];
 
-  readonly toolsMenuCategories = signal<Category[]>([]);
-  readonly recentTools = signal<Tool[]>([]);
+  readonly categories = this.registry.categories;
+  readonly recentTools = computed<Tool[]>(() => this.recentToolsService.recentTools().slice(0, 4));
+  readonly categoryIcon = getIcon;
 
   // Search state
   readonly searchQuery = signal<string>('');
@@ -62,6 +68,7 @@ export class Header implements OnInit {
   );
 
   ngOnInit(): void {
+    this.registry.load().subscribe();
     this.searchService.load().subscribe();
     this.localeService.load().subscribe(() => {
       this.tempSelectedCountry.set(this.selectedCountry());

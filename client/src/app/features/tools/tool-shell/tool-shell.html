@@ -11,28 +11,19 @@
   </section>
 
   <!-- ── Ad banner ───────────────────────────────────────────── -->
-  <app-ad-banner slot="0000000000" />
+  <app-ad-banner />
 
   <!-- ── Tool container ──────────────────────────────────────── -->
   <section class="tool-container-section">
     <div class="container">
       <div class="tool-container-card" [class.tool-container-card--full]="isFullWidth()">
         <div class="tool-container-card__body">
-          @switch (toolSlug()) {
-            @case ('digital-clock') { <app-digital-clock /> }
-            @case ('analog-clock') { <app-analog-clock /> }
-            @case ('age-calculator') { <app-age-calculator /> }
-            @case ('bmi-calculator') { <app-bmi-calculator /> }
-            @case ('water-intake-calculator') { <app-water-intake-calculator /> }
-            @case ('auto-loan-calculator') { <app-auto-loan-calculator /> }
-            @case ('auto-mouse-mover') { <app-auto-mouse-mover /> }
-            @case ('height-conversion') { <app-height-conversion /> }
-            @case ('word-counter') { <app-word-counter /> }
-            @default {
-              <div class="tool-placeholder">
-                <p class="tool-placeholder__text">This tool is not yet available.</p>
-              </div>
-            }
+          @if (toolComponent(); as cmp) {
+            <ng-container [ngComponentOutlet]="cmp" />
+          } @else {
+            <div class="tool-placeholder">
+              <p class="tool-placeholder__text">This tool is not yet available.</p>
+            </div>
           }
         </div>
       </div>
@@ -115,7 +106,7 @@
   }
 
   <!-- ── Bottom ad banner ────────────────────────────────────── -->
-  <app-ad-banner slot="0000000000" />
+  <app-ad-banner />
 } @else if (loaded()) {
   <section class="tool-not-found">
     <div class="container">
